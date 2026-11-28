@@ -1,5 +1,7 @@
 # rag-warmup
 
+![demo](assets/rag_demo.gif)
+
 ```mermaid
 flowchart LR
     subgraph Indexing["Indexing — run once"]

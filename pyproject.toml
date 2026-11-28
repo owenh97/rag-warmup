@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "fastapi>=0.165.0",
     "langchain>=1.5.2",
     "langchain-ollama>=1.2.0",
     "langchain-postgres>=0.0.19",
@@ -15,6 +16,7 @@ dependencies = [
     "pgvector<0.4",
     "psycopg[binary]>=3.3.9",
     "requests>=2.34.2",
+    "uvicorn>=0.55.0",
 ]
 
 [project.scripts]
