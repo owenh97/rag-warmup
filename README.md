@@ -1,5 +1,19 @@
 # rag-warmup
 
+```mermaid
+flowchart LR
+    subgraph Indexing["Indexing — run once"]
+        D[Documents] --> C[Chunk] --> E1[Embed<br/>nomic-embed-text] --> V[(pgvector)]
+    end
+    subgraph Query["Query — per question"]
+        Q[Question] --> E2[Embed] --> R[Retrieve<br/>cosine + source filter]
+        V --> R
+        R --> T{Close enough?}
+        T -->|no| IDK["I don't know"]
+        T -->|yes| P[Prompt + context] --> L[qwen3:4b] --> A[Answer]
+    end
+```
+
 A local Retrieval-Augmented Generation (RAG) system I built to understand RAG.
 
 Built from scratch first (plain Python, no framework), then deliberately rebuilt with LangChain so I could see exactly what the framework was hiding. Everything runs locally: no need for API keys.
