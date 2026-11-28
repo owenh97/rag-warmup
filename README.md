@@ -2,6 +2,12 @@
 
 ![demo](assets/rag_demo.gif)
 
+A local Retrieval-Augmented Generation (RAG) system I built to understand RAG.
+
+Built from scratch first (plain Python, no framework), then deliberately rebuilt with LangChain so I could see exactly what the framework was hiding. Everything runs locally: no need for API keys.
+
+**Stack:** Python · Ollama (`nomic-embed-text` + `qwen3:4b-instruct`) · PostgreSQL + pgvector · LangChain · FastAPI
+
 ```mermaid
 flowchart LR
     subgraph Indexing["Indexing — run once"]
@@ -15,12 +21,6 @@ flowchart LR
         T -->|yes| P[Prompt + context] --> L[qwen3:4b] --> A[Answer]
     end
 ```
-
-A local Retrieval-Augmented Generation (RAG) system I built to understand RAG.
-
-Built from scratch first (plain Python, no framework), then deliberately rebuilt with LangChain so I could see exactly what the framework was hiding. Everything runs locally: no need for API keys.
-
-**Stack:** Python · Ollama (`nomic-embed-text` + `qwen3:4b-instruct`) · PostgreSQL + pgvector · LangChain · FastAPI
 
 ---
 
@@ -62,24 +62,50 @@ filtering retrieval to one source at a time.
 
 The habit underneath all of these: **when the framework says "nothing," drop below it and look at the raw data, instead of blinding trusting it**
 
-## Running it
+## Setup
 
-Requires [Ollama](https://ollama.com) running locally with the models pulled, and PostgreSQL with the pgvector extension.
+### Prerequisites
+
+- **Python 3.11+** and [uv](https://docs.astral.sh/uv/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
+- **[Ollama](https://ollama.com)** running locally, with both models pulled:
+  ```bash
+  ollama pull nomic-embed-text
+  ollama pull qwen3:4b-instruct
+  ```
+- **PostgreSQL with the pgvector extension.** Easiest via Docker:
+  ```bash
+  docker run -d --name rag-pg -p 5432:5432 \
+    -e POSTGRES_HOST_AUTH_METHOD=trust \
+    pgvector/pgvector:pg17
+  ```
+  (Or install Postgres + pgvector natively — note pgvector must be built
+  against your exact Postgres version.)
+
+### Database
+
+Create the database and enable the vector extension:
+```bash
+createdb ragdb
+psql ragdb -c "CREATE EXTENSION IF NOT EXISTS vector;"
+```
+
+### Install & run
 
 ```bash
-ollama pull nomic-embed-text
-ollama pull qwen3:4b-instruct
-
-# install deps
+# install Python dependencies from the lockfile
 uv sync
 
-# load documents into the vector store (run once)
+# index the documents into the vector store (run once)
 uv run lc_load.py
 
-# run the API
+# start the app
 uv run uvicorn app:app --reload
-# then open http://localhost:8000/docs to try it
 ```
+
+Then open **http://localhost:8000** and start asking questions.
+
+Put your own `.md` documents in the `docs/` folder before running `lc_load.py`
+to index your own content instead of the sample beach/gym rules.
 
 ## What's next
 
